@@ -1,4 +1,4 @@
-name: Build and attach Android APK
+name: Build and attach Android APK and source
 
 on:
   release:
@@ -70,19 +70,25 @@ jobs:
           flutter build apk --release
           --dart-define=NEXTHUB_GITHUB_REPOSITORY=${NEXTHUB_GITHUB_REPOSITORY}
 
-      - name: Prepare APK and checksum
+      - name: Prepare APK, checksum, and source archive
         shell: bash
         run: |
           set -euo pipefail
-          asset="Nexthub-${RELEASE_TAG}.apk"
-          cp build/app/outputs/flutter-apk/app-release.apk "$asset"
-          sha256sum "$asset" > "$asset.sha256"
-          echo "NEXTHUB_RELEASE_APK=$asset" >> "$GITHUB_ENV"
+          version="${RELEASE_TAG#v}"
+          apk_asset="Nexthub-${version}.apk"
+          source_asset="Nexthub-${version}-source.zip"
+          cp build/app/outputs/flutter-apk/app-release.apk "$apk_asset"
+          sha256sum "$apk_asset" > "$apk_asset.sha256"
+          git archive --format=zip --prefix="Nexthub-${version}/" --output="$source_asset" "$GITHUB_SHA"
+          unzip -t "$source_asset" >/dev/null
+          echo "NEXTHUB_RELEASE_APK=$apk_asset" >> "$GITHUB_ENV"
+          echo "NEXTHUB_RELEASE_SOURCE=$source_asset" >> "$GITHUB_ENV"
 
-      - name: Attach APK to the GitHub release
+      - name: Attach APK, checksum, and source to the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: >-
           gh release upload "$RELEASE_TAG"
           "$NEXTHUB_RELEASE_APK" "$NEXTHUB_RELEASE_APK.sha256"
+          "$NEXTHUB_RELEASE_SOURCE"
           --repo "$GITHUB_REPOSITORY" --clobber
