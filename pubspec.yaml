@@ -1,0 +1,161 @@
+name: nexthub
+description: "Nexthub media discovery and playback app."
+# The following line prevents the package from being accidentally published to
+# pub.dev using `flutter pub publish`. This is preferred for private packages.
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+
+# The following defines the version and build number for your application.
+# A version number is three numbers separated by dots, like 1.2.43
+# followed by an optional build number separated by a +.
+# Both the version and the builder number may be overridden in flutter
+# build by specifying --build-name and --build-number, respectively.
+# In Android, build-name is used as versionName while build-number used as versionCode.
+# Read more about Android versioning at https://developer.android.com/studio/publish/versioning
+# In iOS, build-name is used as CFBundleShortVersionString while build-number is used as CFBundleVersion.
+# Read more about iOS versioning at
+# https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
+# In Windows, build-name is used as the major, minor, and patch parts
+# of the product and file versions while build-number is used as the build suffix.
+version: 1.2.0+4206
+
+environment:
+  sdk: ^3.13.7
+
+# Dependencies specify other packages that your package needs in order to work.
+# To automatically upgrade your package dependencies to the latest versions
+# consider running `flutter pub upgrade --major-versions`. Alternatively,
+# dependencies can be manually updated by changing the version numbers below to
+# the latest version available on pub.dev. To see which dependencies have newer
+# versions available, run `flutter pub outdated`.
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # The following adds the Cupertino Icons font to your application.
+  # Use with the CupertinoIcons class for iOS style icons.
+  cupertino_icons: ^1.0.8
+  cached_network_image: ^4.0.5
+  flutter_svg: ^2.3.2
+  http: ^1.6.0
+  shared_preferences: ^2.5.6
+  flutter_inappwebview: ^6.1.5
+  url_launcher: ^6.3.0
+  media_kit: ^1.2.6
+  media_kit_video: ^2.0.1
+  media_kit_libs_video: ^1.0.7
+  audio_service: ^0.18.18
+  lottie: ^3.3.2
+
+  # Shared core package (models, services, player, shared screens)
+  nexthub_core:
+    path: packages/nexthub_core
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  # The "flutter_lints" package below contains a set of recommended lints to
+  # encourage good coding practices. The lint set provided by the package is
+  # activated in the `analysis_options.yaml` file located at the root of your
+  # package. See that file for information about deactivating specific lint
+  # rules and activating additional ones.
+  flutter_lints: ^6.0.0
+
+dependency_overrides:
+  media_kit_libs_android_video:
+    path: packages/media_kit_libs_android_video
+
+# For information on the generic Dart part of this file, see the
+# following page: https://dart.dev/tools/pub/pubspec
+
+# The following section is specific to Flutter packages.
+flutter:
+
+  # The following line ensures that the Material Icons font is
+  # included with your application, so that you can use the icons in
+  # the material Icons class.
+  uses-material-design: true
+
+  shaders:
+    - shaders/bitchord_lens.frag
+
+  # To add assets to your application, add an assets section, like this:
+  assets:
+    - assets/harbor/services/
+    - assets/harbor/marks/
+    - assets/harbor/ratings/
+    - assets/badges/
+    - assets/flags/
+    - assets/lucide/
+    - assets/harbor/nav-icons/
+    - assets/harbor/service-logos/
+    - assets/harbor/ui-icons/
+    - assets/harbor/settings-icons/
+    - assets/harbor/oss-logos/
+    - assets/harbor/category/
+    - assets/harbor/addon-logos/
+    - assets/harbor/badges/
+    - assets/harbor/cast-icons/
+    - assets/harbor/genre-icons/
+    - assets/harbor/pad-glyphs/
+    - assets/harbor/ai-logos/
+    - assets/harbor/regions/
+    - assets/harbor/awards/
+    - assets/harbor/music-icons/
+    - assets/harbor/music-genres/
+    - assets/harbor/support/
+    - assets/harbor/licenses/
+    - assets/harbor/app-icons/
+    - assets/harbor/brand/
+    - assets/harbor/artists/
+    - assets/harbor/curated/
+    - assets/harbor/manga-badges/
+    - assets/harbor/shader-logos/
+    - assets/harbor/sports/
+    - assets/harbor/sports/icons/
+    - assets/harbor/onboarding/
+    - assets/harbor/preview/
+    - assets/harbor/tmdb-guide/
+    - assets/harbor/tvdb-guide/
+    - assets/harbor/voyage/
+    - assets/harbor/games/
+    - assets/harbor/games/anti-cheat/
+    - assets/harbor/games/platforms/
+    - assets/harbor/lottie/
+    - assets/harbor/lottie/nav/
+    - assets/harbor/lottie/nav/sports/
+    - assets/harbor/lottie/screensaver/
+
+  fonts:
+    - family: ThmanyahSerifText
+      fonts:
+        - asset: assets/fonts/thmanyahseriftext-Regular.otf
+    - family: HarborRank
+      fonts:
+        - asset: assets/fonts/oswald-semibold.ttf
+          weight: 600
+
+  # An image asset can refer to one or more resolution-specific "variants", see
+  # https://flutter.dev/to/resolution-aware-images
+
+  # For details regarding adding assets from package dependencies, see
+  # https://flutter.dev/to/asset-from-package
+
+  # To add custom fonts to your application, add a fonts section here,
+  # in this "flutter" section. Each entry in this list should have a
+  # "family" key with the font family name, and a "fonts" key with a
+  # list giving the asset and other descriptors for the font. For
+  # example:
+  # fonts:
+  #   - family: Schyler
+  #     fonts:
+  #       - asset: fonts/Schyler-Regular.ttf
+  #       - asset: fonts/Schyler-Italic.ttf
+  #         style: italic
+  #   - family: Trajan Pro
+  #     fonts:
+  #       - asset: fonts/TrajanPro.ttf
+  #       - asset: fonts/TrajanPro_Bold.ttf
+  #         weight: 700
+  #
+  # For details regarding fonts from package dependencies,
+  # see https://flutter.dev/to/font-from-package

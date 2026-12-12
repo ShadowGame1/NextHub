@@ -1,0 +1,88 @@
+name: Build and attach Android APK
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  android-apk:
+    name: Build signed universal APK
+    runs-on: ubuntu-latest
+    env:
+      NEXTHUB_APPLICATION_ID: ${{ vars.NEXTHUB_APPLICATION_ID }}
+      NEXTHUB_KEYSTORE_PASSWORD: ${{ secrets.NEXTHUB_KEYSTORE_PASSWORD }}
+      NEXTHUB_KEY_ALIAS: ${{ secrets.NEXTHUB_KEY_ALIAS }}
+      NEXTHUB_KEY_PASSWORD: ${{ secrets.NEXTHUB_KEY_PASSWORD }}
+      NEXTHUB_KEYSTORE_BASE64: ${{ secrets.NEXTHUB_KEYSTORE_BASE64 }}
+      NEXTHUB_GITHUB_REPOSITORY: ${{ github.repository }}
+      RELEASE_TAG: ${{ github.event.release.tag_name }}
+
+    steps:
+      - name: Check out release source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          cache: true
+
+      - name: Check release configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$NEXTHUB_APPLICATION_ID" || { echo 'Missing repository variable NEXTHUB_APPLICATION_ID.'; exit 1; }
+          test -n "$NEXTHUB_KEYSTORE_BASE64" || { echo 'Missing repository secret NEXTHUB_KEYSTORE_BASE64.'; exit 1; }
+          test -n "$NEXTHUB_KEYSTORE_PASSWORD" || { echo 'Missing repository secret NEXTHUB_KEYSTORE_PASSWORD.'; exit 1; }
+          test -n "$NEXTHUB_KEY_ALIAS" || { echo 'Missing repository secret NEXTHUB_KEY_ALIAS.'; exit 1; }
+          test -n "$NEXTHUB_KEY_PASSWORD" || { echo 'Missing repository secret NEXTHUB_KEY_PASSWORD.'; exit 1; }
+          project_version="$(sed -n 's/^version: *//p' pubspec.yaml | head -n 1)"
+          project_version="${project_version%%+*}"
+          release_version="${RELEASE_TAG#v}"
+          test "$release_version" = "$project_version" || {
+            echo "Release tag $RELEASE_TAG must match pubspec version v$project_version."
+            exit 1
+          }
+
+      - name: Restore release signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          keystore_path="$RUNNER_TEMP/nexthub-release.jks"
+          echo "NEXTHUB_KEYSTORE_PATH=$keystore_path" >> "$GITHUB_ENV"
+          printf '%s' "$NEXTHUB_KEYSTORE_BASE64" | base64 --decode > "$keystore_path"
+          chmod 600 "$keystore_path"
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Build signed universal APK
+        run: >-
+          flutter build apk --release
+          --dart-define=NEXTHUB_GITHUB_REPOSITORY=${NEXTHUB_GITHUB_REPOSITORY}
+
+      - name: Prepare APK and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          asset="Nexthub-${RELEASE_TAG}.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "$asset"
+          sha256sum "$asset" > "$asset.sha256"
+          echo "NEXTHUB_RELEASE_APK=$asset" >> "$GITHUB_ENV"
+
+      - name: Attach APK to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release upload "$RELEASE_TAG"
+          "$NEXTHUB_RELEASE_APK" "$NEXTHUB_RELEASE_APK.sha256"
+          --repo "$GITHUB_REPOSITORY" --clobber
