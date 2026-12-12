@@ -1175,7 +1175,7 @@ class _EmbyServerFormPageState extends State<EmbyServerFormPage> {
               'Server address',
               HarborIcons.link_rounded,
               keyboardType: TextInputType.url,
-              hint: 'emby.local:8096',
+              hint: 'emby.local:8096',onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 12),
             sourceField(
@@ -2625,9 +2625,11 @@ Widget sourceField(
   String icon, {
   TextInputType keyboardType = TextInputType.text,
   String? hint,
+    ValueChanged<String>? onChanged,
 }) => BpTypedField(
   controller: controller,
   keyboardType: keyboardType,
+  onChanged: onChanged,
   decoration: InputDecoration(
     labelText: label,
     hintText: hint,
