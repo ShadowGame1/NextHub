@@ -1,6 +1,12 @@
 name: Build and attach Android APK and source
 
 on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing draft release tag to update
+        required: true
+        default: v1.2.0
   release:
     types: [published]
 
@@ -18,7 +24,7 @@ jobs:
       NEXTHUB_KEY_PASSWORD: ${{ secrets.NEXTHUB_KEY_PASSWORD }}
       NEXTHUB_KEYSTORE_BASE64: ${{ secrets.NEXTHUB_KEYSTORE_BASE64 }}
       NEXTHUB_GITHUB_REPOSITORY: ${{ github.repository }}
-      RELEASE_TAG: ${{ github.event.release.tag_name }}
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
 
     steps:
       - name: Check out release source
